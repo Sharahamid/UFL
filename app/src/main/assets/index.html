@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UFL Entry</title>
+<style>
+  :root{
+    --bg:#F3F5F4; --card:#FFFFFF; --ink:#14211F; --muted:#5A6B67; --line:#D6DEDA;
+    --teal:#0F5E57; --teal-soft:#DCEDEA; --red:#A3302A; --red-soft:#F8E1DF; --green:#2E6B2F; --green-soft:#E2F0DF;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:var(--teal);color:#fff;padding:14px 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  header h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.1px}
+  header small{display:block;opacity:.8;font-size:12px;font-weight:400}
+  header button{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:8px;padding:6px 10px;font:600 12px inherit;font-family:inherit}
+  main{padding:14px 14px 28px;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+  label.f{display:flex;flex-direction:column;gap:5px}
+  label.f>span{font-size:12px;font-weight:600;color:var(--muted)}
+  input,select{width:100%;font:15px system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 11px;outline:none;appearance:none;-webkit-appearance:none}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+  input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+  .hint{font-size:12px;color:var(--muted);min-height:16px}
+  .hint.ok{color:var(--teal);font-weight:600}
+  .hint.err{color:var(--red)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ticks{display:flex;gap:10px}
+  .tick{flex:1;display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:#fff;font-weight:600}
+  .tick input{width:18px;height:18px;margin:0;accent-color:var(--teal);appearance:auto;-webkit-appearance:checkbox;padding:0}
+  .tick small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+  .tick.on{border-color:var(--teal);background:var(--teal-soft)}
+  .btn{width:100%;border:0;border-radius:10px;padding:12px;font:700 15px system-ui,-apple-system,Roboto,sans-serif;background:var(--teal);color:#fff}
+  .btn:disabled{opacity:.55}
+  .btn.ghost{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+  .msg{border-radius:10px;padding:11px 12px;font-size:13px}
+  .msg.ok{background:var(--green-soft);color:var(--green)}
+  .msg.err{background:var(--red-soft);color:var(--red)}
+  .msg b{display:block;font-size:14px;margin-bottom:2px}
+  .recent{display:flex;flex-direction:column}
+  .recent div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .recent div:last-child{border-bottom:0}
+  .recent span:last-child{color:var(--muted);white-space:nowrap}
+  h2{margin:0;font-size:13px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>UFL Entry</h1><small>Ashraf's accounts</small></div>
+  <button id="gear" type="button">Link</button>
+</header>
+
+<main>
+  <!-- one-time setup -->
+  <section class="card" id="setup" hidden>
+    <h2>Connect to the sheet</h2>
+    <div class="hint">Paste the link Shara sent you. You only need to do this once.</div>
+    <label class="f"><span>Link</span><input id="link" type="url" placeholder="https://script.google.com/macros/s/…/exec?k=…" autocomplete="off"></label>
+    <div class="hint" id="linkHint"></div>
+    <button class="btn" id="saveLink" type="button">Connect</button>
+  </section>
+
+  <!-- entry form -->
+  <form class="card" id="form" hidden autocomplete="off">
+    <label class="f"><span>Name</span><input id="name" list="names" placeholder="Customer name"></label>
+    <datalist id="names"></datalist>
+    <div class="hint" id="nameHint"></div>
+
+    <div class="ticks">
+      <label class="tick" id="tNew"><input type="checkbox" id="isNew"><div>New<small>Adds NTB to Notes</small></div></label>
+      <label class="tick" id="tUma"><input type="checkbox" id="uma"><div>UMA<small>Otherwise Cheque</small></div></label>
+    </div>
+
+    <label class="f"><span>Product</span>
+      <select id="product">
+        <option value="">Choose…</option>
+        <option>DPS</option><option>Insured DPS</option><option>FDR</option><option>ME</option><option>ATAD</option>
+        <option>Mil</option><option>QE</option><option>LAD</option><option>HL</option><option>AL</option><option>PL</option>
+      </select>
+    </label>
+
+    <label class="f"><span>Amount (Tk)</span><input id="amount" inputmode="text" placeholder="e.g. 150000 or 1.5 lac"></label>
+    <div class="hint" id="amountHint"></div>
+
+    <div class="row2">
+      <label class="f"><span>Rate (%)</span><input id="rate" inputmode="decimal" placeholder="e.g. 9.5"></label>
+      <label class="f"><span>Tenure (months)</span>
+        <select id="tenure">
+          <option value="">Choose…</option>
+          <option>3</option><option>6</option><option>12</option><option>24</option><option>36</option><option>48</option><option>60</option>
+        </select>
+      </label>
+    </div>
+    <div class="hint" id="rateHint"></div>
+
+    <div id="result" hidden></div>
+    <button class="btn" id="submit" type="submit">Save to sheet</button>
+  </form>
+
+  <section class="card" id="recentCard" hidden>
+    <h2>Saved on this phone</h2>
+    <div class="recent" id="recent"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var store = {
+    get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+    set: function(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  };
+
+  /* ---- talk to the sheet through the app (no browser limits) ---- */
+  var waiting = {}, seq = 0;
+  window.__reply = function(id, text){
+    var cb = waiting[id]; delete waiting[id];
+    var data; try { data = JSON.parse(text); } catch(e){ data = { ok:false, error:'The sheet did not answer properly. Check the link.' }; }
+    if (cb) cb(data);
+  };
+  function call(kind, url, body, cb){
+    var id = 'c' + (++seq); waiting[id] = cb;
+    if (window.Android) { kind === 'post' ? Android.post(id, url, body) : Android.get(id, url); }
+    else { cb({ ok:false, error:'Open this inside the UFL Entry app.' }); }
+  }
+
+  /* ---- link handling ---- */
+  function parseLink(s){
+    s = String(s||'').trim();
+    var m = s.match(/^(https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec)\?(?:.*&)?k=([A-Za-z0-9]+)/);
+    return m ? { url:m[1], k:m[2], raw:s } : null;
+  }
+  var conn = parseLink(store.get('link'));
+
+  function showSetup(){ $('setup').hidden = false; $('form').hidden = true; $('link').value = conn ? conn.raw : ''; }
+  function showForm(){ $('setup').hidden = true; $('form').hidden = false; loadNames(); renderRecent(); }
+
+  $('gear').onclick = function(){ $('setup').hidden ? showSetup() : (conn && showForm()); };
+  $('saveLink').onclick = function(){
+    var c = parseLink($('link').value);
+    if (!c) { $('linkHint').className = 'hint err'; $('linkHint').textContent = 'That doesn\'t look like the right link. It should start with https://script.google.com and end with ?k=…'; return; }
+    $('saveLink').disabled = true; $('linkHint').className = 'hint'; $('linkHint').textContent = 'Checking…';
+    call('get', c.url + '?k=' + c.k, null, function(r){
+      $('saveLink').disabled = false;
+      if (!r.ok) { $('linkHint').className = 'hint err'; $('linkHint').textContent = r.error || 'Could not connect.'; return; }
+      conn = c; store.set('link', c.raw); $('linkHint').textContent = ''; showForm();
+    });
+  };
+
+  function loadNames(){
+    if (!conn) return;
+    call('get', conn.url + '?k=' + conn.k + '&action=names', null, function(r){
+      if (r.ok && r.names) $('names').innerHTML = r.names.map(function(n){ return '<option value="' + n.replace(/"/g,'&quot;') + '">'; }).join('');
+    });
+  }
+
+  /* ---- tidy-up rules (same as the sheet) ---- */
+  function cleanName(s){
+    s = String(s||'').replace(/\s+/g,' ').trim().replace(/\.(?=[A-Za-z])/g,'. ');
+    s = s.replace(/\s*&\s*/g,' & ').replace(/\s*,\s*/g,', ').replace(/\s+/g,' ').trim();
+    return s.split(' ').map(function(w){ return w.split('-').map(function(p){
+      if (!p) return p;
+      if (/^[A-Za-z]\.?$/.test(p)) return p.toUpperCase();
+      return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
+    }).join('-'); }).join(' ');
+  }
+  function parseAmount(v){
+    var s = String(v||'').toLowerCase().replace(/tk|taka|৳|bdt/g,'').replace(/,/g,'').trim();
+    var m = s.match(/^([0-9]*\.?[0-9]+)\s*(crore|cr|lakhs?|lacs?|lac|lk|l|thousand|k)?$/);
+    if (!m) return NaN;
+    var n = parseFloat(m[1]), u = m[2] || '';
+    if (/^(crore|cr)$/.test(u)) n *= 1e7; else if (/^(lakhs?|lacs?|lac|lk|l)$/.test(u)) n *= 1e5; else if (/^(thousand|k)$/.test(u)) n *= 1e3;
+    return Math.round(n*100)/100;
+  }
+  function parseRate(v){ var n = parseFloat(String(v||'').replace('%','')); if (isNaN(n) || n <= 0) return NaN; return n < 1 ? n : n/100; }
+  function tk(n){ return 'Tk ' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+
+  /* ---- live hints ---- */
+  $('name').oninput = function(){ var c = cleanName(this.value); $('nameHint').className = 'hint ok'; $('nameHint').textContent = c && c !== this.value.trim() ? 'Will be saved as: ' + c : ''; };
+  $('amount').oninput = function(){ var a = parseAmount(this.value); var h = $('amountHint');
+    if (!this.value.trim()) { h.textContent=''; return; }
+    if (a > 0) { h.className='hint ok'; h.textContent = '= ' + tk(a); } else { h.className='hint err'; h.textContent = 'Not understood. Try 150000, 1.5 lac or 2 crore.'; } };
+  $('rate').oninput = function(){ var r = parseRate(this.value); var h = $('rateHint');
+    if (!this.value.trim()) { h.textContent=''; return; }
+    if (r > 0 && r < 0.5) { h.className='hint ok'; h.textContent = 'Rate: ' + (r*100).toFixed(2) + '%'; } else { h.className='hint err'; h.textContent = 'Rate not understood. Type it like 9.5'; } };
+  [['isNew','tNew'],['uma','tUma']].forEach(function(p){ $(p[0]).onchange = function(){ $(p[1]).classList.toggle('on', this.checked); }; });
+
+  /* ---- save ---- */
+  $('form').onsubmit = function(e){
+    e.preventDefault();
+    var entry = {
+      k: conn && conn.k,
+      name: cleanName($('name').value), isNew: $('isNew').checked, uma: $('uma').checked,
+      product: $('product').value, amount: $('amount').value, rate: $('rate').value, tenure: $('tenure').value
+    };
+    var err = !entry.name ? 'Please enter the name.' : !entry.product ? 'Please choose a product.' :
+              !(parseAmount(entry.amount) > 0) ? 'Please check the amount.' :
+              !(parseRate(entry.rate) > 0 && parseRate(entry.rate) < 0.5) ? 'Please check the rate.' :
+              !entry.tenure ? 'Please choose a tenure.' : '';
+    if (err) return show('err', 'Not saved', err);
+    $('submit').disabled = true; $('submit').textContent = 'Saving…';
+    call('post', conn.url, JSON.stringify(entry), function(r){
+      $('submit').disabled = false; $('submit').textContent = 'Save to sheet';
+      if (!r.ok) return show('err', 'Not saved', r.error || 'Please try again.');
+      show('ok', 'Saved to the sheet (row ' + r.row + ')',
+        r.name + ' · ' + r.product + ' · ' + tk(r.amount) + ' · ' + (r.rate*100).toFixed(2) + '% · ' + r.tenure + ' months · ' + r.payment + (r.notes ? ' · NTB' : '') +
+        (r.filled ? '<br>Customer details filled from an earlier account.' : ''));
+      addRecent(r);
+      ['name','amount','rate'].forEach(function(id){ $(id).value=''; });
+      $('product').value=''; $('tenure').value='';
+      ['isNew','uma'].forEach(function(id){ $(id).checked=false; $(id).onchange.call($(id)); });
+      ['nameHint','amountHint','rateHint'].forEach(function(id){ $(id).textContent=''; });
+      loadNames();
+    });
+  };
+  function show(kind, title, text){ var b = $('result'); b.hidden = false; b.className = 'msg ' + kind; b.innerHTML = '<b>' + title + '</b>' + text; b.scrollIntoView({ block:'nearest' }); }
+
+  function addRecent(r){
+    var list = []; try { list = JSON.parse(store.get('recent') || '[]'); } catch(e){}
+    var d = new Date(); list.unshift({ n:r.name, p:r.product, a:r.amount, d:d.toLocaleDateString('en-GB',{ day:'numeric', month:'short' }) });
+    store.set('recent', JSON.stringify(list.slice(0,8))); renderRecent();
+  }
+  function renderRecent(){
+    var list = []; try { list = JSON.parse(store.get('recent') || '[]'); } catch(e){}
+    $('recentCard').hidden = !list.length;
+    $('recent').innerHTML = list.map(function(x){ var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+      return '<div><span>' + esc(x.n) + ' · ' + esc(x.p) + '</span><span>' + tk(x.a) + ' · ' + esc(x.d) + '</span></div>'; }).join('');
+  }
+
+  conn ? showForm() : showSetup();
+})();
+</script>
+</body>
+</html>
