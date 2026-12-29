@@ -14,10 +14,14 @@ android {
     }
     signingConfigs {
         create("release") {
-            storeFile = rootProject.file("signing/ufl-entry.jks")
-            storePassword = "uflentry"
-            keyAlias = "uflentry"
-            keyPassword = "uflentry"
+            // The key is kept in GitHub Secrets, never in this repository.
+            val ks = System.getenv("KEYSTORE_FILE")
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEYSTORE_PASSWORD")
+            }
         }
     }
     buildTypes {
